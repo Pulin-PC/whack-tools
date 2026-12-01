@@ -1,0 +1,22 @@
+# Use from any repo without installing:  - uses: Pulin-PC/whack-tools@v1
+name: "whack README"
+description: "Generate and maintain a README that fits what the project is (AI/ML, fintech, web app, dev tool, ...)."
+branding: { icon: "book-open", color: "orange" }
+inputs:
+  anthropic-api-key:
+    description: "Claude API key. Without it the README is built from repo facts only."
+    required: false
+  force:
+    description: "Regenerate even if nothing relevant changed"
+    required: false
+    default: "false"
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: npm ci --prefix "$GITHUB_ACTION_PATH" --omit=dev --no-audit --no-fund
+    - shell: bash
+      env:
+        ANTHROPIC_API_KEY: ${{ inputs.anthropic-api-key }}
+        WHACK_PROVIDER: ${{ inputs.anthropic-api-key != '' && 'api' || 'rules' }}
+      run: node "$GITHUB_ACTION_PATH/bin/whack.js" readme --write ${{ inputs.force == 'true' && '--force' || '' }}
